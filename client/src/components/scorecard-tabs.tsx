@@ -16,8 +16,10 @@ export function ScorecardTabs({ matchId }: ScorecardTabsProps) {
     queryKey: [`/api/matches/${matchId}`],
   });
 
+  // Fetch players from the group
   const { data: players = [] } = useQuery<Player[]>({
-    queryKey: [`/api/matches/${matchId}/players`],
+    queryKey: [`/api/groups/${match?.groupId}/players`],
+    enabled: !!match?.groupId,
   });
 
   const { data: innings = [] } = useQuery<Innings[]>({
@@ -37,8 +39,15 @@ export function ScorecardTabs({ matchId }: ScorecardTabsProps) {
   });
 
   const currentInnings = innings.find(i => i.inningsNumber === match?.currentInnings);
-  const battingTeamPlayers = players.filter(p => p.team === currentInnings?.battingTeam);
-  const bowlingTeamPlayers = players.filter(p => p.team === currentInnings?.bowlingTeam);
+  
+  // Get team players based on match team arrays
+  const battingTeamPlayers = currentInnings?.battingTeam === match?.team1Name
+    ? players.filter(p => match?.team1Players.includes(p.id))
+    : players.filter(p => match?.team2Players.includes(p.id));
+    
+  const bowlingTeamPlayers = currentInnings?.bowlingTeam === match?.team1Name
+    ? players.filter(p => match?.team1Players.includes(p.id))
+    : players.filter(p => match?.team2Players.includes(p.id));
 
   // Get batting stats for current innings
   const battingStats = battingTeamPlayers.map(player => {
