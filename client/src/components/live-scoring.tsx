@@ -203,7 +203,7 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     });
   };
 
-  const handleExtra = async (extraType: string) => {
+  const handleExtra = async (extraType: string, runs: number = 1) => {
     if (!striker || !bowler || !currentInnings) {
       toast({
         title: "Error",
@@ -222,7 +222,7 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
         (balls.filter(b => b.inningsId === currentInnings.id).length % 6) + 1,
       bowlerId: bowler,
       batsmanId: striker,
-      runs: 1,
+      runs,
       isWicket: false,
       isExtra: true,
       extraType,
@@ -233,15 +233,22 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     // Update bowler stats (extras count as runs conceded)
     if (bowlerStats) {
       const updates = {
-        runsConceded: bowlerStats.runsConceded + 1,
+        runsConceded: bowlerStats.runsConceded + runs,
         ballsBowled: extraType === 'wide' || extraType === 'noball' ? bowlerStats.ballsBowled : bowlerStats.ballsBowled + 1,
       };
       await updateStatsMutation.mutateAsync({ statsId: bowlerStats.id, updates });
     }
 
+    // Switch strike for odd runs in byes and leg-byes
+    if ((extraType === 'bye' || extraType === 'legbye') && runs % 2 === 1) {
+      const temp = striker;
+      setStriker(nonStriker);
+      setNonStriker(temp);
+    }
+
     toast({
       title: "Extra Recorded",
-      description: `${extraType.charAt(0).toUpperCase() + extraType.slice(1)} ball recorded.`,
+      description: `${runs} run${runs !== 1 ? 's' : ''} - ${extraType.charAt(0).toUpperCase() + extraType.slice(1)}.`,
     });
   };
 
@@ -399,7 +406,7 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
           {/* Extras and Wicket */}
           <div>
             <label className="text-sm text-gray-600 mb-2 block">Extras & Wicket</label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
               <Button
                 onClick={() => handleExtra('wide')}
                 className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition-colors"
@@ -413,10 +420,10 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
                 No Ball
               </Button>
               <Button
-                onClick={() => handleExtra('bye')}
+                onClick={() => handleExtra('legbye')}
                 className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-3 px-4 rounded-lg transition-colors"
               >
-                Bye
+                Leg Bye
               </Button>
               <Button
                 onClick={onWicketClick}
@@ -424,6 +431,37 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
               >
                 Wicket
               </Button>
+            </div>
+            
+            {/* Byes with run options */}
+            <div>
+              <label className="text-sm text-gray-600 mb-1 block">Byes</label>
+              <div className="grid grid-cols-4 gap-2">
+                <Button
+                  onClick={() => handleExtra('bye', 1)}
+                  className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
+                >
+                  1 Bye
+                </Button>
+                <Button
+                  onClick={() => handleExtra('bye', 2)}
+                  className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
+                >
+                  2 Byes
+                </Button>
+                <Button
+                  onClick={() => handleExtra('bye', 3)}
+                  className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
+                >
+                  3 Byes
+                </Button>
+                <Button
+                  onClick={() => handleExtra('bye', 4)}
+                  className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
+                >
+                  4 Byes
+                </Button>
+              </div>
             </div>
           </div>
 
