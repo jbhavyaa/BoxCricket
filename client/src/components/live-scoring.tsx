@@ -225,11 +225,16 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
       (!b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball'))
     );
     
+    // For wides and no balls, don't increment the ball count
+    const currentBallNumber = extraType === 'wide' || extraType === 'noball' ? 
+      (validBalls.length % 6) + 1 : 
+      (validBalls.length % 6) + 1;
+    
     const ballData: InsertBall = {
       matchId,
       inningsId: currentInnings.id,
       overNumber: Math.floor(validBalls.length / 6),
-      ballNumber: (validBalls.length % 6) + 1,
+      ballNumber: currentBallNumber,
       bowlerId: bowler,
       batsmanId: striker,
       runs,
