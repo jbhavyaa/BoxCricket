@@ -2,21 +2,31 @@ import { pgTable, text, serial, integer, boolean, jsonb, timestamp } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const matches = pgTable("matches", {
+export const groups = pgTable("groups", {
   id: serial("id").primaryKey(),
-  team1: text("team1").notNull(),
-  team2: text("team2").notNull(),
-  currentInnings: integer("current_innings").notNull().default(1),
-  isComplete: boolean("is_complete").notNull().default(false),
-  result: text("result"),
+  name: text("name").notNull(),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const players = pgTable("players", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  team: text("team").notNull(),
-  matchId: integer("match_id").notNull(),
+  groupId: integer("group_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const matches = pgTable("matches", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").notNull(),
+  team1Name: text("team1_name").notNull(),
+  team2Name: text("team2_name").notNull(),
+  team1Players: integer("team1_players").array().notNull(),
+  team2Players: integer("team2_players").array().notNull(),
+  currentInnings: integer("current_innings").notNull().default(1),
+  isComplete: boolean("is_complete").notNull().default(false),
+  result: text("result"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const innings = pgTable("innings", {
@@ -67,13 +77,19 @@ export const playerStats = pgTable("player_stats", {
   maidens: integer("maidens").notNull().default(0),
 });
 
-export const insertMatchSchema = createInsertSchema(matches).omit({
+export const insertGroupSchema = createInsertSchema(groups).omit({
   id: true,
   createdAt: true,
 });
 
 export const insertPlayerSchema = createInsertSchema(players).omit({
   id: true,
+  createdAt: true,
+});
+
+export const insertMatchSchema = createInsertSchema(matches).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertInningsSchema = createInsertSchema(innings).omit({
@@ -88,11 +104,14 @@ export const insertPlayerStatsSchema = createInsertSchema(playerStats).omit({
   id: true,
 });
 
-export type InsertMatch = z.infer<typeof insertMatchSchema>;
-export type Match = typeof matches.$inferSelect;
+export type InsertGroup = z.infer<typeof insertGroupSchema>;
+export type Group = typeof groups.$inferSelect;
 
 export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 export type Player = typeof players.$inferSelect;
+
+export type InsertMatch = z.infer<typeof insertMatchSchema>;
+export type Match = typeof matches.$inferSelect;
 
 export type InsertInnings = z.infer<typeof insertInningsSchema>;
 export type Innings = typeof innings.$inferSelect;

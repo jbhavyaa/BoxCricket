@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import {
+  insertGroupSchema,
   insertMatchSchema,
   insertPlayerSchema,
   insertInningsSchema,
@@ -10,6 +11,71 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Group routes
+  app.post("/api/groups", async (req, res) => {
+    try {
+      const validatedData = insertGroupSchema.parse(req.body);
+      const group = await storage.createGroup(validatedData);
+      res.json(group);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid group data" });
+    }
+  });
+
+  app.get("/api/groups", async (req, res) => {
+    try {
+      const groups = await storage.getAllGroups();
+      res.json(groups);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch groups" });
+    }
+  });
+
+  app.get("/api/groups/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const group = await storage.getGroup(id);
+      if (!group) {
+        return res.status(404).json({ error: "Group not found" });
+      }
+      res.json(group);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch group" });
+    }
+  });
+
+  // Player routes
+  app.post("/api/players", async (req, res) => {
+    try {
+      const validatedData = insertPlayerSchema.parse(req.body);
+      const player = await storage.createPlayer(validatedData);
+      res.json(player);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid player data" });
+    }
+  });
+
+  app.get("/api/groups/:groupId/players", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      const players = await storage.getPlayersByGroup(groupId);
+      res.json(players);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch players" });
+    }
+  });
+
+  app.patch("/api/players/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const player = await storage.updatePlayer(id, updates);
+      res.json(player);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update player" });
+    }
+  });
+
   // Match routes
   app.post("/api/matches", async (req, res) => {
     try {
@@ -24,6 +90,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/matches", async (req, res) => {
     try {
       const matches = await storage.getAllMatches();
+      res.json(matches);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch matches" });
+    }
+  });
+
+  app.get("/api/groups/:groupId/matches", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      const matches = await storage.getMatchesByGroup(groupId);
       res.json(matches);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch matches" });
@@ -51,27 +127,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(match);
     } catch (error) {
       res.status(400).json({ error: "Failed to update match" });
-    }
-  });
-
-  // Player routes
-  app.post("/api/players", async (req, res) => {
-    try {
-      const validatedData = insertPlayerSchema.parse(req.body);
-      const player = await storage.createPlayer(validatedData);
-      res.json(player);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid player data" });
-    }
-  });
-
-  app.get("/api/matches/:matchId/players", async (req, res) => {
-    try {
-      const matchId = parseInt(req.params.matchId);
-      const players = await storage.getPlayersByMatch(matchId);
-      res.json(players);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch players" });
     }
   });
 
