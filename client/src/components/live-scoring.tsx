@@ -119,11 +119,17 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
       return;
     }
 
+    // Calculate valid balls (exclude wides and no balls from over count)
+    const validBalls = balls.filter(b => 
+      b.inningsId === currentInnings.id && 
+      (!b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball'))
+    );
+
     const ballData: InsertBall = {
       matchId,
       inningsId: currentInnings.id,
-      overNumber: Math.floor(balls.filter(b => b.inningsId === currentInnings.id).length / 6),
-      ballNumber: (balls.filter(b => b.inningsId === currentInnings.id).length % 6) + 1,
+      overNumber: Math.floor(validBalls.length / 6),
+      ballNumber: (validBalls.length % 6) + 1,
       bowlerId: bowler,
       batsmanId: striker,
       runs,
@@ -213,13 +219,17 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
       return;
     }
 
+    // Calculate valid balls (exclude wides and no balls from over count)
+    const validBalls = balls.filter(b => 
+      b.inningsId === currentInnings.id && 
+      (!b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball'))
+    );
+    
     const ballData: InsertBall = {
       matchId,
       inningsId: currentInnings.id,
-      overNumber: Math.floor(balls.filter(b => b.inningsId === currentInnings.id).length / 6),
-      ballNumber: extraType === 'wide' || extraType === 'noball' ? 
-        (balls.filter(b => b.inningsId === currentInnings.id).length % 6) : 
-        (balls.filter(b => b.inningsId === currentInnings.id).length % 6) + 1,
+      overNumber: Math.floor(validBalls.length / 6),
+      ballNumber: (validBalls.length % 6) + 1,
       bowlerId: bowler,
       batsmanId: striker,
       runs,
