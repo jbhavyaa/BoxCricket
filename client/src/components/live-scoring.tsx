@@ -63,13 +63,16 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
   const nonStrikerStats = nonStriker ? playerStats.find(s => s.playerId === nonStriker && s.inningsId === currentInnings?.id) : null;
   const bowlerStats = bowler ? playerStats.find(s => s.playerId === bowler && s.inningsId === currentInnings?.id) : null;
 
-  // Calculate current over from balls
+  // Calculate current over from balls (only count valid balls for over number)
   useEffect(() => {
     if (currentInnings) {
       const inningsBalls = balls.filter(b => b.inningsId === currentInnings.id);
-      const currentOverBalls = inningsBalls.filter(b => 
-        b.overNumber === Math.floor(inningsBalls.length / 6)
+      // Count only valid balls (exclude wides and no balls) for over calculation
+      const validBalls = inningsBalls.filter(b => 
+        !b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball')
       );
+      const currentOverNumber = Math.floor(validBalls.length / 6);
+      const currentOverBalls = inningsBalls.filter(b => b.overNumber === currentOverNumber);
       setCurrentOver(currentOverBalls.map(b => b.isExtra ? b.extraType || 'E' : b.runs));
     }
   }, [balls, currentInnings]);

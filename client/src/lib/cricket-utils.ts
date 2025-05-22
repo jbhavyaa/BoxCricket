@@ -9,6 +9,14 @@ export function formatOvers(balls: number): string {
   return remainingBalls === 0 ? overs.toString() : `${overs}.${remainingBalls}`;
 }
 
+export function formatOversFromBalls(allBalls: any[]): string {
+  // Only count valid balls (exclude wides and no balls)
+  const validBalls = allBalls.filter(b => 
+    !b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball')
+  );
+  return formatOvers(validBalls.length);
+}
+
 export function calculateStrikeRate(runs: number, ballsFaced: number): string {
   if (ballsFaced === 0) return "0.00";
   return ((runs / ballsFaced) * 100).toFixed(2);
