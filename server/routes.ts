@@ -18,7 +18,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const group = await storage.createGroup(validatedData);
       res.json(group);
     } catch (error) {
-      res.status(400).json({ error: "Invalid group data" });
+      res.status(400).json({ error });
     }
   });
 
@@ -27,7 +27,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const groups = await storage.getAllGroups();
       res.json(groups);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch groups" });
+      res.status(500).json({ error });
     }
   });
 

@@ -11,7 +11,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/groups" component={GroupManagement} />
+      <Route path="/groups" component={params => <GroupManagement params={params} />} />
       <Route component={NotFound} />
     </Switch>
   );

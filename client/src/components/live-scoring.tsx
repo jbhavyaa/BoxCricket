@@ -48,15 +48,17 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
   });
 
   const currentInnings = innings.find(i => i.inningsNumber === match?.currentInnings);
-  
+
   // Get team players based on match team arrays
-  const battingTeamPlayers = currentInnings?.battingTeam === match?.team1Name
-    ? players.filter(p => match?.team1Players.includes(p.id))
-    : players.filter(p => match?.team2Players.includes(p.id));
-    
-  const bowlingTeamPlayers = currentInnings?.bowlingTeam === match?.team1Name
-    ? players.filter(p => match?.team1Players.includes(p.id))
-    : players.filter(p => match?.team2Players.includes(p.id));
+  const battingTeamPlayers =
+    currentInnings?.battingTeam === match?.team1Name
+      ? players.filter(p => match?.team1Players.includes(p.id))
+      : players.filter(p => match?.team2Players.includes(p.id));
+
+  const bowlingTeamPlayers =
+    currentInnings?.bowlingTeam === match?.team1Name
+      ? players.filter(p => match?.team1Players.includes(p.id))
+      : players.filter(p => match?.team2Players.includes(p.id));
 
   // Get current striker and non-striker stats
   const strikerStats = striker ? playerStats.find(s => s.playerId === striker && s.inningsId === currentInnings?.id) : null;
@@ -68,12 +70,10 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     if (currentInnings) {
       const inningsBalls = balls.filter(b => b.inningsId === currentInnings.id);
       // Count only valid balls (exclude wides and no balls) for over calculation
-      const validBalls = inningsBalls.filter(b => 
-        !b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball')
-      );
+      const validBalls = inningsBalls.filter(b => !b.isExtra || (b.extraType !== "wide" && b.extraType !== "noball"));
       const currentOverNumber = Math.floor(validBalls.length / 6);
       const currentOverBalls = inningsBalls.filter(b => b.overNumber === currentOverNumber);
-      setCurrentOver(currentOverBalls.map(b => b.isExtra ? b.extraType || 'E' : b.runs));
+      setCurrentOver(currentOverBalls.map(b => (b.isExtra ? b.extraType || "E" : b.runs)));
     }
   }, [balls, currentInnings]);
 
@@ -123,10 +123,7 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     }
 
     // Calculate valid balls (exclude wides and no balls from over count)
-    const validBalls = balls.filter(b => 
-      b.inningsId === currentInnings.id && 
-      (!b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball'))
-    );
+    const validBalls = balls.filter(b => b.inningsId === currentInnings.id && (!b.isExtra || (b.extraType !== "wide" && b.extraType !== "noball")));
 
     const ballData: InsertBall = {
       matchId,
@@ -208,7 +205,7 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
 
     toast({
       title: "Ball Recorded",
-      description: `${runs} run${runs !== 1 ? 's' : ''} scored.`,
+      description: `${runs} run${runs !== 1 ? "s" : ""} scored.`,
     });
   };
 
@@ -223,16 +220,11 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     }
 
     // Calculate valid balls (exclude wides and no balls from over count)
-    const validBalls = balls.filter(b => 
-      b.inningsId === currentInnings.id && 
-      (!b.isExtra || (b.extraType !== 'wide' && b.extraType !== 'noball'))
-    );
-    
+    const validBalls = balls.filter(b => b.inningsId === currentInnings.id && (!b.isExtra || (b.extraType !== "wide" && b.extraType !== "noball")));
+
     // For wides and no balls, don't increment the ball count
-    const currentBallNumber = extraType === 'wide' || extraType === 'noball' ? 
-      (validBalls.length % 6) + 1 : 
-      (validBalls.length % 6) + 1;
-    
+    const currentBallNumber = extraType === "wide" || extraType === "noball" ? (validBalls.length % 6) + 1 : (validBalls.length % 6) + 1;
+
     const ballData: InsertBall = {
       matchId,
       inningsId: currentInnings.id,
@@ -252,13 +244,13 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     if (bowlerStats) {
       const updates = {
         runsConceded: bowlerStats.runsConceded + runs,
-        ballsBowled: extraType === 'wide' || extraType === 'noball' ? bowlerStats.ballsBowled : bowlerStats.ballsBowled + 1,
+        ballsBowled: extraType === "wide" || extraType === "noball" ? bowlerStats.ballsBowled : bowlerStats.ballsBowled + 1,
       };
       await updateStatsMutation.mutateAsync({ statsId: bowlerStats.id, updates });
     }
 
     // Switch strike for odd runs in byes and leg-byes
-    if ((extraType === 'bye' || extraType === 'legbye') && runs % 2 === 1) {
+    if ((extraType === "bye" || extraType === "legbye") && runs % 2 === 1) {
       const temp = striker;
       setStriker(nonStriker);
       setNonStriker(temp);
@@ -266,7 +258,7 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
 
     toast({
       title: "Extra Recorded",
-      description: `${runs} run${runs !== 1 ? 's' : ''} - ${extraType.charAt(0).toUpperCase() + extraType.slice(1)}.`,
+      description: `${runs} run${runs !== 1 ? "s" : ""} - ${extraType.charAt(0).toUpperCase() + extraType.slice(1)}.`,
     });
   };
 
@@ -274,13 +266,9 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
     return <div>Loading...</div>;
   }
 
-  const totalRuns = balls
-    .filter(b => b.inningsId === currentInnings.id)
-    .reduce((sum, ball) => sum + ball.runs, 0);
-  
-  const totalWickets = balls
-    .filter(b => b.inningsId === currentInnings.id && b.isWicket)
-    .length;
+  const totalRuns = balls.filter(b => b.inningsId === currentInnings.id).reduce((sum, ball) => sum + ball.runs, 0);
+
+  const totalWickets = balls.filter(b => b.inningsId === currentInnings.id && b.isWicket).length;
 
   const totalBalls = balls.filter(b => b.inningsId === currentInnings.id && !b.isExtra).length;
   const runRate = calculateRunRate(totalRuns, totalBalls);
@@ -292,7 +280,9 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
           <div className="mb-4 lg:mb-0">
             <h3 className="text-lg font-bold text-gray-900">{currentInnings.battingTeam}</h3>
             <div className="flex items-center space-x-4 mt-2">
-              <span className="text-3xl font-bold text-blue-700">{totalRuns}/{totalWickets}</span>
+              <span className="text-3xl font-bold text-blue-700">
+                {totalRuns}/{totalWickets}
+              </span>
               <span className="text-lg text-gray-600">({formatOvers(totalBalls)} overs)</span>
             </div>
           </div>
@@ -306,12 +296,12 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
         <div className="grid md:grid-cols-2 gap-4 mb-6">
           <div className="bg-gray-50 rounded-lg p-4">
             <h4 className="font-medium text-gray-700 mb-2">On Strike</h4>
-            <Select value={striker?.toString() || ""} onValueChange={(value) => setStriker(parseInt(value))}>
+            <Select value={striker?.toString() || ""} onValueChange={value => setStriker(parseInt(value))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select Batsman" />
               </SelectTrigger>
               <SelectContent>
-                {battingTeamPlayers.map((player) => (
+                {battingTeamPlayers.map(player => (
                   <SelectItem key={player.id} value={player.id.toString()}>
                     {player.name}
                   </SelectItem>
@@ -326,12 +316,12 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
           </div>
           <div className="bg-gray-50 rounded-lg p-4">
             <h4 className="font-medium text-gray-700 mb-2">Non-Strike</h4>
-            <Select value={nonStriker?.toString() || ""} onValueChange={(value) => setNonStriker(parseInt(value))}>
+            <Select value={nonStriker?.toString() || ""} onValueChange={value => setNonStriker(parseInt(value))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select Batsman" />
               </SelectTrigger>
               <SelectContent>
-                {battingTeamPlayers.map((player) => (
+                {battingTeamPlayers.map(player => (
                   <SelectItem key={player.id} value={player.id.toString()}>
                     {player.name}
                   </SelectItem>
@@ -349,12 +339,12 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
         {/* Current Bowler */}
         <div className="bg-gray-50 rounded-lg p-4 mb-6">
           <h4 className="font-medium text-gray-700 mb-2">Current Bowler</h4>
-          <Select value={bowler?.toString() || ""} onValueChange={(value) => setBowler(parseInt(value))}>
+          <Select value={bowler?.toString() || ""} onValueChange={value => setBowler(parseInt(value))}>
             <SelectTrigger>
               <SelectValue placeholder="Select Bowler" />
             </SelectTrigger>
             <SelectContent>
-              {bowlingTeamPlayers.map((player) => (
+              {bowlingTeamPlayers.map(player => (
                 <SelectItem key={player.id} value={player.id.toString()}>
                   {player.name}
                 </SelectItem>
@@ -363,8 +353,8 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
           </Select>
           {bowlerStats && (
             <div className="mt-2 text-sm text-gray-600">
-              {formatOvers(bowlerStats.ballsBowled)}-{bowlerStats.maidens}-{bowlerStats.runsConceded}-{bowlerStats.wicketsTaken} 
-              (Economy: {bowlerStats.ballsBowled > 0 ? (bowlerStats.runsConceded / (bowlerStats.ballsBowled / 6)).toFixed(2) : '0.00'})
+              {formatOvers(bowlerStats.ballsBowled)}-{bowlerStats.maidens}-{bowlerStats.runsConceded}-{bowlerStats.wicketsTaken}
+              (Economy: {bowlerStats.ballsBowled > 0 ? (bowlerStats.runsConceded / (bowlerStats.ballsBowled / 6)).toFixed(2) : "0.00"})
             </div>
           )}
         </div>
@@ -378,13 +368,13 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
                 key={index}
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                   ball === 4 || ball === 6
-                    ? 'bg-green-500 text-white'
-                    : typeof ball === 'string'
-                    ? 'bg-yellow-500 text-white'
-                    : 'bg-gray-300 text-gray-700'
+                    ? "bg-green-500 text-white"
+                    : typeof ball === "string"
+                    ? "bg-yellow-500 text-white"
+                    : "bg-gray-300 text-gray-700"
                 }`}
               >
-                {typeof ball === 'string' ? ball.charAt(0).toUpperCase() : ball}
+                {typeof ball === "string" ? ball.charAt(0).toUpperCase() : ball}
               </span>
             ))}
             {currentOver.length < 6 && (
@@ -398,21 +388,21 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
         {/* Scoring Buttons */}
         <div className="space-y-4">
           <h4 className="font-medium text-gray-700">Record Ball</h4>
-          
+
           {/* Runs */}
           <div>
             <label className="text-sm text-gray-600 mb-2 block">Runs Scored</label>
             <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
-              {[0, 1, 2, 3, 4, 5, 6].map((runs) => (
+              {[0, 1, 2, 3, 4, 5, 6].map(runs => (
                 <Button
                   key={runs}
                   onClick={() => handleRunsScored(runs)}
                   className={`font-bold py-3 px-4 rounded-lg transition-colors ${
                     runs === 0
-                      ? 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                      ? "bg-gray-100 hover:bg-gray-200 text-gray-800"
                       : runs === 4 || runs === 6
-                      ? 'bg-green-500 hover:bg-green-600 text-white'
-                      : 'bg-blue-100 hover:bg-blue-200 text-blue-800'
+                      ? "bg-green-500 hover:bg-green-600 text-white"
+                      : "bg-blue-100 hover:bg-blue-200 text-blue-800"
                   }`}
                 >
                   {runs}
@@ -426,55 +416,52 @@ export function LiveScoring({ matchId, onWicketClick }: LiveScoringProps) {
             <label className="text-sm text-gray-600 mb-2 block">Extras & Wicket</label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
               <Button
-                onClick={() => handleExtra('wide')}
+                onClick={() => handleExtra("wide")}
                 className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition-colors"
               >
                 Wide
               </Button>
               <Button
-                onClick={() => handleExtra('noball')}
+                onClick={() => handleExtra("noball")}
                 className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition-colors"
               >
                 No Ball
               </Button>
               <Button
-                onClick={() => handleExtra('legbye')}
+                onClick={() => handleExtra("legbye")}
                 className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-3 px-4 rounded-lg transition-colors"
               >
                 Leg Bye
               </Button>
-              <Button
-                onClick={onWicketClick}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition-colors"
-              >
+              <Button onClick={onWicketClick} className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition-colors">
                 Wicket
               </Button>
             </div>
-            
+
             {/* Byes with run options */}
             <div>
               <label className="text-sm text-gray-600 mb-1 block">Byes</label>
               <div className="grid grid-cols-4 gap-2">
                 <Button
-                  onClick={() => handleExtra('bye', 1)}
+                  onClick={() => handleExtra("bye", 1)}
                   className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
                 >
                   1 Bye
                 </Button>
                 <Button
-                  onClick={() => handleExtra('bye', 2)}
+                  onClick={() => handleExtra("bye", 2)}
                   className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
                 >
                   2 Byes
                 </Button>
                 <Button
-                  onClick={() => handleExtra('bye', 3)}
+                  onClick={() => handleExtra("bye", 3)}
                   className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
                 >
                   3 Byes
                 </Button>
                 <Button
-                  onClick={() => handleExtra('bye', 4)}
+                  onClick={() => handleExtra("bye", 4)}
                   className="bg-orange-400 hover:bg-orange-500 text-white font-bold py-2 px-3 rounded-lg transition-colors text-sm"
                 >
                   4 Byes

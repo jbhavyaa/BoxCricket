@@ -9,9 +9,11 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Users, Plus, Edit2, Trash2 } from "lucide-react";
 import type { Group, Player, InsertGroup, InsertPlayer } from "@shared/schema";
+import { RouteComponentProps } from "wouter";
 
 interface GroupManagementProps {
-  onGroupSelect: (groupId: number) => void;
+  onGroupSelect?: (groupId: number) => void;
+  params?: RouteComponentProps<{ [param: number]: string | undefined }>;
 }
 
 export default function GroupManagement({ onGroupSelect }: GroupManagementProps) {
@@ -39,7 +41,7 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
       const response = await apiRequest("POST", "/api/groups", groupData);
       return response.json();
     },
-    onSuccess: (group) => {
+    onSuccess: group => {
       queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
       setGroupName("");
       setGroupDescription("");
@@ -65,7 +67,7 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
       const response = await apiRequest("POST", "/api/players", playerData);
       return response.json();
     },
-    onSuccess: (player) => {
+    onSuccess: player => {
       queryClient.invalidateQueries({ queryKey: [`/api/groups/${selectedGroupId}/players`] });
       setPlayerName("");
       toast({
@@ -146,7 +148,7 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
       return;
     }
 
-    onGroupSelect(selectedGroupId);
+    onGroupSelect && onGroupSelect(selectedGroupId);
   };
 
   return (
@@ -157,10 +159,7 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
           <h2 className="text-2xl font-bold text-gray-900">Group Management</h2>
           <p className="text-gray-600">Create groups, add players, and organize your cricket teams</p>
         </div>
-        <Button
-          onClick={() => setShowCreateGroup(true)}
-          className="bg-blue-700 text-white hover:bg-blue-800"
-        >
+        <Button onClick={() => setShowCreateGroup(true)} className="bg-blue-700 text-white hover:bg-blue-800">
           <Plus className="w-4 h-4 mr-2" />
           New Group
         </Button>
@@ -184,23 +183,17 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
               </div>
             ) : (
               <div className="space-y-2">
-                {groups.map((group) => (
+                {groups.map(group => (
                   <div
                     key={group.id}
                     className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                      selectedGroupId === group.id
-                        ? "border-blue-700 bg-blue-50"
-                        : "border-gray-200 hover:border-gray-300"
+                      selectedGroupId === group.id ? "border-blue-700 bg-blue-50" : "border-gray-200 hover:border-gray-300"
                     }`}
                     onClick={() => setSelectedGroupId(group.id)}
                   >
                     <h3 className="font-medium text-gray-900">{group.name}</h3>
-                    {group.description && (
-                      <p className="text-sm text-gray-600 mt-1">{group.description}</p>
-                    )}
-                    <p className="text-xs text-gray-500 mt-2">
-                      Created {new Date(group.createdAt).toLocaleDateString()}
-                    </p>
+                    {group.description && <p className="text-sm text-gray-600 mt-1">{group.description}</p>}
+                    <p className="text-xs text-gray-500 mt-2">Created {new Date(group.createdAt).toLocaleDateString()}</p>
                   </div>
                 ))}
               </div>
@@ -211,12 +204,7 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
         {/* Players in Selected Group */}
         <Card>
           <CardHeader>
-            <CardTitle>
-              {selectedGroupId ? 
-                `Players in ${groups.find(g => g.id === selectedGroupId)?.name}` : 
-                "Select a Group"
-              }
-            </CardTitle>
+            <CardTitle>{selectedGroupId ? `Players in ${groups.find(g => g.id === selectedGroupId)?.name}` : "Select a Group"}</CardTitle>
           </CardHeader>
           <CardContent>
             {!selectedGroupId ? (
@@ -230,16 +218,12 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
                   <div className="flex gap-2">
                     <Input
                       value={playerName}
-                      onChange={(e) => setPlayerName(e.target.value)}
+                      onChange={e => setPlayerName(e.target.value)}
                       placeholder="Player name"
                       className="flex-1"
-                      onKeyPress={(e) => e.key === 'Enter' && handleAddPlayer()}
+                      onKeyPress={e => e.key === "Enter" && handleAddPlayer()}
                     />
-                    <Button
-                      onClick={handleAddPlayer}
-                      disabled={createPlayerMutation.isPending}
-                      size="sm"
-                    >
+                    <Button onClick={handleAddPlayer} disabled={createPlayerMutation.isPending} size="sm">
                       <Plus className="w-4 h-4" />
                     </Button>
                   </div>
@@ -253,11 +237,8 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {players.map((player) => (
-                      <div
-                        key={player.id}
-                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                      >
+                    {players.map(player => (
+                      <div key={player.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <span className="font-medium text-gray-900">{player.name}</span>
                         <div className="flex gap-1">
                           <Button variant="ghost" size="sm">
@@ -275,10 +256,7 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
                 {/* Start Match Button */}
                 {players.length >= 2 && (
                   <div className="pt-4 border-t">
-                    <Button
-                      onClick={handleStartMatch}
-                      className="w-full bg-green-600 text-white hover:bg-green-700"
-                    >
+                    <Button onClick={handleStartMatch} className="w-full bg-green-600 text-white hover:bg-green-700">
                       Start New Match
                     </Button>
                   </div>
@@ -299,19 +277,14 @@ export default function GroupManagement({ onGroupSelect }: GroupManagementProps)
             <CardContent className="space-y-4">
               <div>
                 <Label htmlFor="groupName">Group Name</Label>
-                <Input
-                  id="groupName"
-                  value={groupName}
-                  onChange={(e) => setGroupName(e.target.value)}
-                  placeholder="Enter group name"
-                />
+                <Input id="groupName" value={groupName} onChange={e => setGroupName(e.target.value)} placeholder="Enter group name" />
               </div>
               <div>
                 <Label htmlFor="groupDescription">Description (Optional)</Label>
                 <Textarea
                   id="groupDescription"
                   value={groupDescription}
-                  onChange={(e) => setGroupDescription(e.target.value)}
+                  onChange={e => setGroupDescription(e.target.value)}
                   placeholder="Brief description of the group"
                   rows={3}
                 />

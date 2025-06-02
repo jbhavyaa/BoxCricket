@@ -67,28 +67,17 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         {currentMatchId ? (
           <div className="space-y-6">
-            <LiveScoring
-              matchId={currentMatchId}
-              onWicketClick={() => setShowWicketModal(true)}
-            />
+            <LiveScoring matchId={currentMatchId} onWicketClick={() => setShowWicketModal(true)} />
             <ScorecardTabs matchId={currentMatchId} />
           </div>
         ) : currentGroupId ? (
-          <TeamSelection
-            groupId={currentGroupId}
-            onMatchStart={handleMatchStart}
-            onBack={handleBackToGroups}
-          />
+          <TeamSelection groupId={currentGroupId} onMatchStart={handleMatchStart} onBack={handleBackToGroups} />
         ) : (
           <GroupManagement onGroupSelect={handleGroupSelect} />
         )}
       </div>
 
-      <WicketModal
-        open={showWicketModal}
-        onClose={() => setShowWicketModal(false)}
-        matchId={currentMatchId}
-      />
+      <WicketModal open={showWicketModal} onClose={() => setShowWicketModal(false)} matchId={currentMatchId} />
     </div>
   );
 }
